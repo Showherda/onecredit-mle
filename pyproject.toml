@@ -5,7 +5,28 @@ description = "Turn a company event feed into a similar-companies service with R
 requires-python = ">=3.14,<3.15"
 dependencies = [
   "aio-pika",
+  "asyncpg>=0.32.0",
+  "fastapi>=0.165.0",
+  "pgvector>=0.5.1",
+  "sentence-transformers>=6.3.0",
+  "torch>=2.15.0",
+  "uvicorn>=0.54.0",
 ]
 
 [tool.uv]
 package = false
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+# The default Linux build of PyTorch pulls in gigabytes of graphics card libraries.
+# This project runs on a central processing unit (CPU), so Linux uses the CPU-only build.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
