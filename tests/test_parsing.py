@@ -5,7 +5,14 @@ from pathlib import Path
 
 import pytest
 
-from app.parsing import MAX_DESCRIPTION_LENGTH, CompanyUpsert, Rejection, StrikeOff, parse_message
+from app.parsing import (
+    MAX_DESCRIPTION_LENGTH,
+    MAX_FIELD_LENGTH,
+    CompanyUpsert,
+    Rejection,
+    StrikeOff,
+    parse_message,
+)
 
 FEED = Path(__file__).parent.parent / "data" / "feed.jsonl"
 
@@ -113,6 +120,13 @@ def test_trims_a_very_long_description():
     company = parse_message(upsert(natureOfBusiness=" ".join(str(number) for number in range(5000))))
 
     assert len(company.nature_of_business) == MAX_DESCRIPTION_LENGTH
+
+
+def test_trims_very_long_fields():
+    long = "x" * 5000
+    company = parse_message(upsert(companyName=long, state=long, industry=long))
+
+    assert [len(company.name), len(company.state), len(company.industry)] == [MAX_FIELD_LENGTH] * 3
 
 
 def test_removes_characters_postgres_cannot_store():

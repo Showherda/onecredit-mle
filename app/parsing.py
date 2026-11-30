@@ -11,6 +11,7 @@ from datetime import UTC, datetime, timedelta, timezone
 from typing import Final
 
 MAX_DESCRIPTION_LENGTH: Final = 1000
+MAX_FIELD_LENGTH: Final = 200  # Name, state and industry.
 # Longer descriptions are cut before the repetition check, which gets slow on very large input.
 _MAX_RAW_DESCRIPTION_LENGTH: Final = 10_000
 
@@ -70,17 +71,17 @@ def parse_message(body: bytes) -> CompanyUpsert | StrikeOff | Rejection:
     data = payload.get("data")
     if not isinstance(data, dict):
         return Rejection("data is not an object")
-    name = _clean_text(data.get("companyName"))
+    name = _clean_field(data.get("companyName"))
     if name is None:
         return Rejection("missing companyName")
-    state = _clean_text(data.get("state"))
+    state = _clean_field(data.get("state"))
     return CompanyUpsert(
         registration_number=registration_number,
         updated_at=updated_at,
         name=name,
         nature_of_business=_clean_description(data.get("natureOfBusiness")),
         state=state.title() if state else None,
-        industry=_clean_text(data.get("industry")),
+        industry=_clean_field(data.get("industry")),
     )
 
 
@@ -115,6 +116,12 @@ def _clean_text(value: object) -> str | None:
     # Postgres cannot store null characters or unpaired surrogates, so a message with one would never save.
     storable = value.replace("\x00", "").encode("utf-8", "ignore").decode("utf-8")
     return " ".join(storable.split()) or None
+
+
+def _clean_field(value: object) -> str | None:
+    """A short text field, cut if it is too long."""
+    text = _clean_text(value)
+    return text[:MAX_FIELD_LENGTH].rstrip() if text else None
 
 
 def _clean_description(value: object) -> str | None:
