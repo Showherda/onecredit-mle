@@ -74,7 +74,7 @@ The e5 models get the `query: ` prefix their authors advise, and all vectors are
 
 ## Testing
 
-`just test` covers parsing (each kind of bad message and the whole feed), the consumer (arrival order, duplicates, retries, and the feed loaded, replayed and loaded backwards with identical results) and the service (ranking, ties, exclusions, limits and errors). It uses a separate database, a stand-in model and no queue.
+`just test` covers parsing (each kind of bad message and the whole feed), the consumer (every mix of upserts and strike-offs over three messages in every arrival order, equal times, duplicates, concurrent writes, retries, and the feed loaded, replayed and loaded backwards with identical results) and the service (ranking, ties, exclusions, limits and errors). It uses a separate database, a stand-in model and no queue.
 
 Checked by hand with the real model and queue:
 
@@ -85,7 +85,7 @@ Checked by hand with the real model and queue:
 
 ## At 10 times the volume
 
-- Run several consumers. The timestamp checks are designed for concurrent writes, but this is untested.
+- Run several consumers. Concurrent writes are tested within one process, but not with several consumers reading the queue.
 - Embed and write in batches, and reuse stored vectors across restarts and consumers.
 - Measure query latency, which grows with the number of companies. If exact search is too slow, add an approximate index (Hierarchical Navigable Small World) and check how many true matches it misses.
 - Add read replicas or a short-lived result cache if reads become the limit.
