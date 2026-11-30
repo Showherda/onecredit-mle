@@ -19,9 +19,11 @@ package = false
 [tool.pytest.ini_options]
 pythonpath = ["."]  # So tests can import the app package.
 testpaths = ["tests"]
+addopts = "-rs"  # Says why any test was skipped.
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.16.2",
     "pytest>=9.2.0",
 ]
 

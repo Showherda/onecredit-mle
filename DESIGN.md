@@ -1,6 +1,6 @@
 # Design
 
-> **Draft.** We will further refine this document before submitting. The consumer and service are written. Database tests, run instructions and the model comparison are still to come.
+> **Draft.** We will further refine this document before submitting. The consumer, service and tests are written. Run instructions and the model comparison are still to come.
 
 ## Overview
 
@@ -63,6 +63,18 @@ Considered and rejected: `google/embeddinggemma-300m`, because the download is g
 - Industry and state are optional and used for display only.
 - Descriptions are short. A repeated phrase is reduced to one copy, and anything over 1,000 characters is cut, as a safeguard against unvalidated input. Name, state and industry are cut at 200 characters for the same reason.
 
+## Testing
+
+`just test` runs the automated tests. Database tests use a separate `companies_test` database, a stand-in for the embedding model, and no queue.
+
+- **Parsing:** each kind of unusable or messy message, and the whole feed.
+- **Consumer:** every arrival order of a few messages, duplicates, retry on a database failure, and the whole feed loaded, replayed and loaded backwards with identical results.
+- **Service:** ranking, ties, exclusions, the result limit and each error.
+
+Checked by hand with the real model: consuming the whole feed from the queue (about 15 seconds with the model already downloaded), service responses of 15 to 25 milliseconds on a laptop, and recovery after a database restart.
+
+Not tested: the queue connection dropping, and stopping the consumer partway through. Recommendation quality has no automated test.
+
 ## At 10 times the volume
 
 - Run several consumers. The guarded upsert keeps concurrent writes safe.
@@ -73,7 +85,7 @@ Considered and rejected: `google/embeddinggemma-300m`, because the download is g
 
 ## What's left
 
-- Database tests and run instructions.
+- Run instructions.
 - Model comparison.
 - Final revision of this document.
 - Future improvement, not planned for this version: categorise companies across several columns (such as industry, sub-industry and business activity) and use them to narrow the search space before semantic search. This needs reliable categories first, because `industry` is sometimes missing or wrong in the feed, and a strict filter would hide good matches.
@@ -81,4 +93,4 @@ Considered and rejected: `google/embeddinggemma-300m`, because the download is g
 
 ## Artificial intelligence (AI) tools
 
-Claude Code was used to read the brief, profile the feed, review the provided code, research embedding models, troubleshoot local setup, and draft the plan and this document. It also wrote code and tests: the configuration, message parser, database schema, consumer and service. This list will be updated as work continues.
+Claude Code was used to read the brief, profile the feed, review the provided code, research embedding models, troubleshoot local setup, and draft the plan and this document. It also wrote code and tests: the configuration, message parser, database schema, consumer, service and tests, and ran checks against the local setup. This list will be updated as work continues.
