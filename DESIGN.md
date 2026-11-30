@@ -1,6 +1,6 @@
 # Design
 
-> **Draft.** We will further refine this document before submitting. Message parsing and the database schema are written. The consumer and service are still planned, so decisions about them may change as the code is built.
+> **Draft.** We will further refine this document before submitting. Message parsing, the database schema and the consumer are written. The service is still planned, so decisions about it may change as the code is built.
 
 ## Overview
 
@@ -25,9 +25,10 @@ The consumer writes in the background. The service only reads stored data and ve
 | Area | Decision | Reason |
 |---|---|---|
 | Storage | One `companies` table keyed by normalised registration number | One current record per company |
-| Ordering and duplicates | Upsert only if the incoming `updatedAt` is at least as new as the stored one | Handles duplicates and late messages in one atomic statement |
+| Ordering and duplicates | A write applies only if its `updatedAt` is at least as new as what is stored. Company details and struck-off status each keep their own time | Handles duplicates and late messages in one atomic statement. With one shared time, a strike-off arriving first would discard an older upsert, leaving a company with no details |
 | Bad messages | Save to a `rejected_messages` table with the reason, once per `message_id`, then acknowledge | Nothing is silently dropped or retried forever. The queue cannot take dead-letter arguments |
-| Temporary failures | Do not acknowledge; retry | A database outage must not turn good messages into rejects |
+| Temporary failures | Wait 5 seconds, then return the message to the queue | A database outage must not turn good messages into rejects. Limitation: a bug that fails on one particular message would retry it, and hold up the queue, until fixed. It is logged each time |
+| Consumer throughput | One message at a time. Each distinct text is embedded once per run | Simple, and most messages need no new embedding because descriptions repeat |
 | Struck-off companies | Keep the row, exclude from other companies' recommendations, still return their own similar companies | A closed company is not a useful lead, but it stays visible on the portal. A late, older upsert cannot revive it |
 | Missing description | Embed name and industry instead | No company is lost from recommendations |
 | Search | Exact cosine search in pgvector, with no vector index. Ties broken by registration number | At 2,000 companies, comparing against every one is cheap and never misses a match, even after filtering. An approximate index can miss matches, especially with many identical vectors. Many companies share a description, so ties are likely |
@@ -70,7 +71,7 @@ Considered and rejected: `google/embeddinggemma-300m`, because the download is g
 
 ## What's left
 
-- Consumer, service, database tests and run instructions.
+- Service, database tests and run instructions.
 - Model comparison.
 - Final revision of this document.
 - Future improvement, not planned for this version: categorise companies across several columns (such as industry, sub-industry and business activity) and use them to narrow the search space before semantic search. This needs reliable categories first, because `industry` is sometimes missing or wrong in the feed, and a strict filter would hide good matches.
@@ -78,4 +79,4 @@ Considered and rejected: `google/embeddinggemma-300m`, because the download is g
 
 ## Artificial intelligence (AI) tools
 
-Claude Code was used to read the brief, profile the feed, review the provided code, research embedding models, troubleshoot local setup, and draft the plan and this document. It also wrote code and tests: the configuration, message parser and database schema. This list will be updated as work continues.
+Claude Code was used to read the brief, profile the feed, review the provided code, research embedding models, troubleshoot local setup, and draft the plan and this document. It also wrote code and tests: the configuration, message parser, database schema and consumer. This list will be updated as work continues.

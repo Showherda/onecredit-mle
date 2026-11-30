@@ -5,8 +5,10 @@ CREATE EXTENSION IF NOT EXISTS vector;
 -- One row per company, holding the latest information received about it.
 CREATE TABLE IF NOT EXISTS companies (
     registration_number text PRIMARY KEY,
-    updated_at          timestamptz NOT NULL,  -- When the change happened at the source.
+    -- Status and details are ordered separately, so messages can arrive in any order.
+    updated_at          timestamptz NOT NULL,  -- Source time of the newest change of either kind.
     struck_off          boolean NOT NULL DEFAULT false,
+    details_updated_at  timestamptz,           -- Source time of the upsert the details below came from.
     -- The details are empty when a company's struck-off event arrives before any upsert.
     name                text,
     nature_of_business  text,

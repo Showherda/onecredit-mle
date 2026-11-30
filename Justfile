@@ -21,6 +21,10 @@ down:
 publish:
     uv run python -m producer.publish
 
+# Read the company-events queue into Postgres, until stopped.
+consume:
+    uv run python -m app.consumer
+
 # Run the tests.
 test:
     uv run pytest

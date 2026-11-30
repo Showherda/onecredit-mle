@@ -23,7 +23,7 @@ EMBEDDING_MODELS: Final = {
 # The model whose column the service searches.
 SERVING_MODEL: Final = os.environ.get("SERVING_MODEL", "e5-small")
 # The models the consumer embeds with, comma-separated. List several to compare them.
-CONSUMER_MODELS: Final = tuple(os.environ.get("CONSUMER_MODELS", SERVING_MODEL).split(","))
+CONSUMER_MODELS: Final = tuple(key.strip() for key in os.environ.get("CONSUMER_MODELS", SERVING_MODEL).split(","))
 
 QUEUE: Final = "company-events"
 
