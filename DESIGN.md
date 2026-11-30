@@ -105,7 +105,7 @@ Known gaps:
 Later ideas, not built:
 
 - Use reliable categories to narrow the search before comparing vectors. Today `industry` is sometimes missing or wrong, so filtering on it would hide good matches.
-- If descriptions grow long, summarise them with a large language model (LLM) application programming interface (API) call before embedding, instead of cutting them. This would run once per distinct text, with accuracy checks. Paid APIs are excluded here.
+- If descriptions grow long, stop cutting them: the e5 models read at most 512 tokens. Either split the text into chunks (average their vectors, which is simple but blurs distinct activities, or store each and score a company by its best match, which needs a new table), or summarise it first with a large language model (LLM) application programming interface (API) call, once per distinct text and with accuracy checks. Paid APIs are excluded here.
 
 ## Artificial intelligence (AI) tools
 
