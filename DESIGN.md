@@ -37,7 +37,7 @@ The consumer writes in the background. The service only reads stored data and ve
 
 We will build with `intfloat/multilingual-e5-small`: it lists Malay, produces 384 dimensions, runs on a laptop central processing unit and is MIT (Massachusetts Institute of Technology) licensed. As its authors advise for comparing similar texts, every input gets the `query: ` prefix, and vectors are normalised.
 
-Planned comparison before the final choice: `BAAI/bge-small-en-v1.5` (English-only baseline), `multilingual-e5-small`, `multilingual-e5-base` and `BAAI/bge-m3`. Results to be added here.
+Planned comparison before the final choice: `multilingual-e5-small`, `multilingual-e5-base` and `BAAI/bge-m3`. Each model has its own vector column, so all three can be stored at once and the service can switch between them without re-embedding. By default only the serving model is computed. Results to be added here.
 
 Considered and rejected: `google/embeddinggemma-300m`, because the download is gated and its license is Google's Gemma terms.
 
@@ -58,6 +58,7 @@ Considered and rejected: `google/embeddinggemma-300m`, because the download is g
 - "Latest information" means the newest `updatedAt`, not the latest arrival. For equal timestamps, the later arrival wins.
 - An upsert newer than a struck-off event restores the company.
 - Industry and state are optional and used for display only.
+- Descriptions are short. A repeated phrase is reduced to one copy, and anything over 1,000 characters is cut, as a safeguard against unvalidated input.
 
 ## At 10 times the volume
 
@@ -72,6 +73,8 @@ Considered and rejected: `google/embeddinggemma-300m`, because the download is g
 - Consumer, schema, service, tests and run instructions.
 - Model comparison.
 - Final revision of this document.
+- Future improvement, not planned for this version: categorise companies across several columns (such as industry, sub-industry and business activity) and use them to narrow the search space before semantic search. This needs reliable categories first, because `industry` is sometimes missing or wrong in the feed, and a strict filter would hide good matches.
+- Future improvement, not planned for this version: if descriptions become longer, summarise them with a large language model (LLM) application programming interface (API) call before embedding, instead of cutting them off. The consumer would do this once per distinct text, never during a page load. It adds cost, delay and a dependency that can fail, and the summaries would need checking for accuracy. This assignment excludes paid APIs, so it stays a design idea.
 
 ## Artificial intelligence (AI) tools
 

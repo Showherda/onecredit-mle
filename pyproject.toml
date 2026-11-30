@@ -16,6 +16,10 @@ dependencies = [
 [tool.uv]
 package = false
 
+[tool.pytest.ini_options]
+pythonpath = ["."]  # So tests can import the app package.
+testpaths = ["tests"]
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",

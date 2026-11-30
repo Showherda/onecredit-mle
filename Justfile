@@ -1,5 +1,7 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 set windows-shell := ["C:/Program Files/Git/bin/bash.exe", "-euo", "pipefail", "-c"]
+# Pass settings from a local .env file (such as POSTGRES_PORT) to every recipe.
+set dotenv-load
 
 default: setup
 
@@ -18,3 +20,7 @@ down:
 # Replay the registry feed onto the company-events queue.
 publish:
     uv run python -m producer.publish
+
+# Run the tests.
+test:
+    uv run pytest
