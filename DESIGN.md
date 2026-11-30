@@ -68,6 +68,7 @@ The e5 models get the `query: ` prefix their authors advise, and all vectors are
 - A time more than a day in the future is wrong and rejected. Otherwise one mistyped year would block every later change to that company.
 - "Latest" means the newest `updatedAt`, not the latest arrival. For equal times, the later arrival wins.
 - An upsert newer than a strike-off restores the company.
+- Each upsert is a full snapshot of the company. A field missing from a newer upsert clears the stored value.
 - Industry and state are optional and for display only.
 - To guard against unvalidated input, a repeated phrase in a description is reduced to one copy, descriptions are cut at 1,000 characters, and other text fields at 200.
 
