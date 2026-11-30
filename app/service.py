@@ -68,6 +68,10 @@ def create_app(database_url: str = DATABASE_URL, model_key: str = SERVING_MODEL)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
+        try:
+            await database.pool()  # Connect now, so that the first visitor does not wait.
+        except _DATABASE_UNAVAILABLE as error:
+            log.warning("Database unavailable at startup: %r. Will connect on the first request", error)
         yield
         await database.close()
 

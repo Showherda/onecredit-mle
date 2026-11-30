@@ -31,7 +31,9 @@ QUEUE: Final = "company-events"
 _POSTGRES_PORT: Final = os.environ.get("POSTGRES_PORT", "5432")
 _RABBITMQ_PORT: Final = os.environ.get("RABBITMQ_PORT", "5672")
 
+# 127.0.0.1 and not localhost: the containers listen on that address only, and on Windows, trying localhost's IPv6
+# address first delays every new connection.
 DATABASE_URL: Final = os.environ.get(
-    "DATABASE_URL", f"postgresql://postgres:postgres@localhost:{_POSTGRES_PORT}/companies"
+    "DATABASE_URL", f"postgresql://postgres:postgres@127.0.0.1:{_POSTGRES_PORT}/companies"
 )
-RABBITMQ_URL: Final = os.environ.get("RABBITMQ_URL", f"amqp://guest:guest@localhost:{_RABBITMQ_PORT}/")
+RABBITMQ_URL: Final = os.environ.get("RABBITMQ_URL", f"amqp://guest:guest@127.0.0.1:{_RABBITMQ_PORT}/")
