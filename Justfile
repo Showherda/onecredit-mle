@@ -29,6 +29,10 @@ consume:
 serve:
     uv run uvicorn app.service:app --port "${SERVICE_PORT:-8000}"
 
+# Compare the candidate embedding models (downloads all of them).
+compare:
+    uv run python -m evaluation.compare_models
+
 # Run the tests.
 test:
     uv run pytest

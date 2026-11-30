@@ -58,6 +58,11 @@ just test
 Database tests create and use a separate `companies_test` database, so loaded data is left alone. They are skipped, with
 the reason shown, if Postgres is not running. No embedding model is needed.
 
+## Model comparison
+
+`just compare` reproduces the embedding model comparison in [`DESIGN.md`](DESIGN.md#embedding-model). It downloads all
+three models (several gigabytes) and needs no database or queue.
+
 ## Settings
 
 All are optional. Set them as environment variables, or in a `.env` file in this folder, which `just` reads.
