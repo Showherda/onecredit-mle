@@ -1,6 +1,6 @@
 # Design
 
-> **Draft.** We will further refine this document before submitting. The consumer, service and tests are written. Run instructions and the model comparison are still to come.
+> **Draft.** We will further refine this document before submitting. The consumer, service, tests and run instructions are written. The model comparison is still to come.
 
 ## Overview
 
@@ -85,7 +85,6 @@ Not tested: the queue connection dropping, and stopping the consumer partway thr
 
 ## What's left
 
-- Run instructions.
 - Model comparison.
 - Final revision of this document.
 - Future improvement, not planned for this version: categorise companies across several columns (such as industry, sub-industry and business activity) and use them to narrow the search space before semantic search. This needs reliable categories first, because `industry` is sometimes missing or wrong in the feed, and a strict filter would hide good matches.

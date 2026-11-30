@@ -5,7 +5,7 @@ set dotenv-load
 
 default: setup
 
-# Install the producer's dependencies.
+# Install dependencies.
 setup:
     uv sync --locked
 

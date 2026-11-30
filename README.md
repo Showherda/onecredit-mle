@@ -1,3 +1,81 @@
+# Running this solution
+
+A consumer reads the `company-events` queue into Postgres with pgvector, and a service returns each company's most
+similar companies. Decisions, assumptions and limitations are in [`DESIGN.md`](DESIGN.md). The original brief follows
+these instructions.
+
+You need Docker (running), [uv](https://docs.astral.sh/uv/) and [just](https://github.com/casey/just). On Windows, also
+Git Bash, expected at `C:/Program Files/Git/bin/bash.exe`. This was developed on Windows 10 and has not been tested on
+Linux or macOS.
+
+## 1. Load the data
+
+```bash
+just setup      # install dependencies
+just up         # start Postgres and RabbitMQ
+just publish    # publish the registry feed to the queue
+just consume    # store the companies and their embeddings; keeps running until Ctrl+C
+```
+
+The first `just consume` downloads the embedding model from Hugging Face, so it needs an internet connection. The feed
+is fully processed when `company-events` shows no messages at http://localhost:15672 (user `guest`, password `guest`).
+
+Warnings about rejected messages are expected: the feed contains unusable ones. They are kept in the
+`rejected_messages` table with the reason.
+
+## 2. Ask for similar companies
+
+In a second terminal:
+
+```bash
+just serve      # http://127.0.0.1:8000, until Ctrl+C
+```
+
+Then open http://127.0.0.1:8000/companies/SYN-001550/similar?limit=2 in a browser, or use `curl`:
+
+```json
+{
+  "registration_number": "SYN-001550",
+  "similar_companies": [
+    {"registration_number": "SYN-000539", "name": "Seri Sejahtera Food Sdn. Bhd.",
+     "industry": "Food & Beverage", "state": "Johor", "score": 1.0},
+    {"registration_number": "SYN-000344", "name": "Harmoni Maju Kopi Sdn. Bhd.",
+     "industry": "Food & Beverage", "state": "Kedah", "score": 0.959}
+  ]
+}
+```
+
+`limit` is 1 to 50, and 10 if omitted. `industry` and `state` can be `null`. Interactive documentation is at
+http://127.0.0.1:8000/docs, and error responses are listed in [`DESIGN.md`](DESIGN.md#service-responses).
+
+## Tests
+
+```bash
+just up
+just test
+```
+
+Database tests create and use a separate `companies_test` database, so loaded data is left alone. They are skipped, with
+the reason shown, if Postgres is not running. No embedding model is needed.
+
+## Settings
+
+All are optional. Set them as environment variables, or in a `.env` file in this folder, which `just` reads.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `POSTGRES_PORT`, `RABBITMQ_PORT`, `RABBITMQ_UI_PORT` | 5432, 5672, 15672 | Change if a port is taken |
+| `SERVICE_PORT` | 8000 | Port of the service |
+| `SERVING_MODEL` | `e5-small` | Model the service searches with: `e5-small`, `e5-base` or `bge-m3` |
+| `CONSUMER_MODELS` | the serving model | Models the consumer embeds with, comma-separated |
+
+A model's vectors exist only for messages consumed while it was listed. After adding one, run `just publish` and
+`just consume` again. The larger models are much bigger downloads and slower.
+
+To start again from an empty queue and database, run `just down`, then `just up`.
+
+---
+
 # MLE Take-Home: Company Recommendation System
 
 Welcome to the **Machine Learning Engineer** take-home from the OneCredit Data & AI team. It's a simplified version of
