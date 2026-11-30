@@ -31,7 +31,8 @@ The consumer writes in the background. The service only reads stored data and ve
 | Consumer throughput | One message at a time. Each distinct text is embedded once per run | Simple, and most messages need no new embedding because descriptions repeat |
 | Struck-off companies | Keep the row, exclude from other companies' recommendations, still return their own similar companies | A closed company is not a useful lead, but it stays visible on the portal. A late, older upsert cannot revive it |
 | Missing description | Embed name and industry instead | No company is lost from recommendations |
-| Search | Exact cosine search in pgvector, with no vector index. Ties broken by registration number | At 2,000 companies, comparing against every one is cheap and never misses a match, even after filtering. An approximate index can miss matches, especially with many identical vectors. Many companies share a description, so ties are likely |
+| Search | Exact cosine search in pgvector, with no vector index | At 2,000 companies, comparing against every one is cheap and never misses a match, even after filtering. An approximate index can miss matches, especially with many identical vectors |
+| Tied scores | Order tied companies by a hash of both registration numbers | Many companies share a description. Ordering ties by registration number left 915 of 1,992 active companies (46%) out of every other company's top 10. With the hash, none were left out on this feed, and each page stays the same between requests. A very large group of identical companies could still leave some out |
 | Service | FastAPI, `asyncpg` and plain Structured Query Language (SQL) | Small surface, one main table |
 
 ### Embedding model
@@ -76,6 +77,7 @@ Considered and rejected: `google/embeddinggemma-300m`, because the download is g
 - A timestamp without a timezone is Malaysian time (+08:00). In this feed, such messages sit within 10 minutes of their neighbours under that reading.
 - A message without `updatedAt` cannot be ordered, so it is rejected. All such messages in this feed are placeholders named "Unknown".
 - "Latest information" means the newest `updatedAt`, not the latest arrival. For equal timestamps, the later arrival wins.
+- A time more than a day in the future is wrong, so the message is rejected. Otherwise one mistyped year would block every later change to that company.
 - An upsert newer than a struck-off event restores the company.
 - Industry and state are optional and used for display only.
 - Descriptions are short. A repeated phrase is reduced to one copy, and anything over 1,000 characters is cut, as a safeguard against unvalidated input. Name, state and industry are cut at 200 characters for the same reason.
@@ -86,7 +88,7 @@ Considered and rejected: `google/embeddinggemma-300m`, because the download is g
 
 - **Parsing:** each kind of unusable or messy message, and the whole feed.
 - **Consumer:** every arrival order of a few messages, duplicates, retry on a database failure, and the whole feed loaded, replayed and loaded backwards with identical results.
-- **Service:** ranking, ties, exclusions, the result limit and each error.
+- **Service:** ranking, ties (including that every company in a large tie is recommended somewhere), exclusions, the result limit and each error.
 
 Checked by hand with the real model:
 

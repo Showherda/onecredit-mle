@@ -19,14 +19,15 @@ async def find_similar(
     if company["vector"] is None:  # For example, a strike-off arrived and no upsert has.
         return []
     # <=> is cosine distance, so 1 minus it is cosine similarity. Ties are common, because many companies share a
-    # description, so the registration number keeps the order stable.
+    # description. Ordering them by registration number would show the same few on every page and never the rest.
+    # Hashing both numbers gives each page its own order of the tied companies, the same on every request.
     return await connection.fetch(
         f"""
         SELECT registration_number, name, industry, state,
                round((1 - ({column} <=> $2))::numeric, 4)::float8 AS score
         FROM companies
         WHERE NOT struck_off AND registration_number <> $1 AND {column} IS NOT NULL
-        ORDER BY {column} <=> $2, registration_number
+        ORDER BY {column} <=> $2, md5($1 || registration_number)
         LIMIT $3
         """,
         registration_number,

@@ -1,6 +1,6 @@
 import json
 from collections import Counter
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -74,6 +74,7 @@ def test_struck_off():
         (upsert(updated_at="yesterday"), "missing or invalid updatedAt"),
         (upsert(updated_at=True), "missing or invalid updatedAt"),
         (upsert(updated_at=10**30), "missing or invalid updatedAt"),
+        (upsert(updated_at="2062-08-14T09:00:00+08:00"), "updatedAt is in the future"),
         (
             b'{"type": "company-upserted", "registrationNumber": "SYN-000737", '
             b'"updatedAt": "2026-08-14T11:05:08+08:00", "data": "companyName=Foo; state=Perak"}',
@@ -99,7 +100,13 @@ def test_reads_every_timestamp_format(raw: object):
     assert parse_message(upsert(updated_at=raw)).updated_at == datetime(2026, 8, 14, 1, 30, 38, tzinfo=UTC)
 
 
-@pytest.mark.parametrize(("raw", "state"), [("SELANGOR", "Selangor"), ("negeri sembilan", "Negeri Sembilan")])
+def test_allows_a_source_clock_that_is_slightly_ahead():
+    soon = (datetime.now(UTC) + timedelta(hours=1)).isoformat()
+
+    assert isinstance(parse_message(upsert(updated_at=soon)), CompanyUpsert)
+
+
+@pytest.mark.parametrize(("raw", "state"),[("SELANGOR", "Selangor"), ("negeri sembilan", "Negeri Sembilan")])
 def test_normalises_state(raw: str, state: str):
     assert parse_message(upsert(state=raw)).state == state
 

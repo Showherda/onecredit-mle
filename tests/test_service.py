@@ -68,12 +68,25 @@ def test_returns_what_a_card_needs_most_similar_first(client, add):
     assert similar(client) == ["SYN-000003", "SYN-000002", "SYN-000004"]
 
 
-def test_ties_are_ordered_by_registration_number(client, add):
+def test_tied_companies_keep_the_same_order_between_requests(client, add):
     add(1, 0)
-    for number in (5, 3, 4, 2):
+    for number in range(2, 8):
         add(number, 20)
 
-    assert similar(client) == ["SYN-000002", "SYN-000003", "SYN-000004", "SYN-000005"]
+    first = similar(client)
+
+    assert similar(client) == first
+    assert sorted(first) == [f"SYN-{number:06}" for number in range(2, 8)]
+
+
+def test_every_company_in_a_large_tie_is_recommended_somewhere(client, add):
+    numbers = range(1, 41)  # Far more identical companies than one page shows.
+    for number in numbers:
+        add(number, 0)
+
+    shown = {company for number in numbers for company in similar(client, number)}
+
+    assert shown == {f"SYN-{number:06}" for number in numbers}
 
 
 def test_struck_off_companies_are_not_recommended_but_still_get_recommendations(client, add):

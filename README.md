@@ -39,8 +39,8 @@ Then open http://127.0.0.1:8000/companies/SYN-001550/similar?limit=2 in a browse
   "similar_companies": [
     {"registration_number": "SYN-000539", "name": "Seri Sejahtera Food Sdn. Bhd.",
      "industry": "Food & Beverage", "state": "Johor", "score": 1.0},
-    {"registration_number": "SYN-000344", "name": "Harmoni Maju Kopi Sdn. Bhd.",
-     "industry": "Food & Beverage", "state": "Kedah", "score": 0.959}
+    {"registration_number": "SYN-001007", "name": "Prima Seri Food Trading",
+     "industry": "Food & Beverage", "state": "Kuala Lumpur", "score": 0.959}
   ]
 }
 ```

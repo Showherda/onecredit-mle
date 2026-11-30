@@ -1,7 +1,7 @@
 """Turns a raw feed message into a clean record, or a reason for rejecting it.
 
-The feed is not validated at the source, so nothing in a message is trusted. Everything here is pure: no database,
-queue or model.
+The feed is not validated at the source, so nothing in a message is trusted. Nothing here uses a database, queue or
+model.
 """
 
 import json
@@ -14,6 +14,8 @@ MAX_DESCRIPTION_LENGTH: Final = 1000
 MAX_FIELD_LENGTH: Final = 200  # Name, state and industry.
 # Longer descriptions are cut before the repetition check, which gets slow on very large input.
 _MAX_RAW_DESCRIPTION_LENGTH: Final = 10_000
+# A source time further ahead than this is wrong. Accepting it would block every later, genuine change to the company.
+_MAX_TIME_AHEAD: Final = timedelta(days=1)
 
 _MALAYSIA_TIME: Final = timezone(timedelta(hours=8))
 _REGISTRATION_NUMBER: Final = re.compile(r"SYN-[0-9]{6}")
@@ -65,6 +67,8 @@ def parse_message(body: bytes) -> CompanyUpsert | StrikeOff | Rejection:
     updated_at = _parse_timestamp(payload.get("updatedAt"))
     if updated_at is None:
         return Rejection("missing or invalid updatedAt")
+    if updated_at > datetime.now(UTC) + _MAX_TIME_AHEAD:
+        return Rejection("updatedAt is in the future")
     if kind == "company-struck-off":
         return StrikeOff(registration_number, updated_at)
 
