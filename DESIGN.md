@@ -1,6 +1,6 @@
 # Design
 
-> **Draft.** We will further refine this document before submitting. Message parsing, the database schema and the consumer are written. The service is still planned, so decisions about it may change as the code is built.
+> **Draft.** We will further refine this document before submitting. The consumer and service are written. Database tests, run instructions and the model comparison are still to come.
 
 ## Overview
 
@@ -42,7 +42,9 @@ Planned comparison before the final choice: `multilingual-e5-small`, `multilingu
 
 Considered and rejected: `google/embeddinggemma-300m`, because the download is gated and its license is Google's Gemma terms.
 
-## Service errors
+## Service responses
+
+`GET /companies/{registration_number}/similar?limit=10` returns each similar company's registration number, name, industry, state and similarity score, most similar first. `limit` is 1 to 50. The service starts even if the database is down, and gives up on a database connection or query after 3 seconds.
 
 | Case | Response |
 |---|---|
@@ -71,7 +73,7 @@ Considered and rejected: `google/embeddinggemma-300m`, because the download is g
 
 ## What's left
 
-- Service, database tests and run instructions.
+- Database tests and run instructions.
 - Model comparison.
 - Final revision of this document.
 - Future improvement, not planned for this version: categorise companies across several columns (such as industry, sub-industry and business activity) and use them to narrow the search space before semantic search. This needs reliable categories first, because `industry` is sometimes missing or wrong in the feed, and a strict filter would hide good matches.
@@ -79,4 +81,4 @@ Considered and rejected: `google/embeddinggemma-300m`, because the download is g
 
 ## Artificial intelligence (AI) tools
 
-Claude Code was used to read the brief, profile the feed, review the provided code, research embedding models, troubleshoot local setup, and draft the plan and this document. It also wrote code and tests: the configuration, message parser, database schema and consumer. This list will be updated as work continues.
+Claude Code was used to read the brief, profile the feed, review the provided code, research embedding models, troubleshoot local setup, and draft the plan and this document. It also wrote code and tests: the configuration, message parser, database schema, consumer and service. This list will be updated as work continues.

@@ -25,6 +25,10 @@ publish:
 consume:
     uv run python -m app.consumer
 
+# Serve the similar-companies service on http://localhost:8000 (set SERVICE_PORT to change the port).
+serve:
+    uv run uvicorn app.service:app --port "${SERVICE_PORT:-8000}"
+
 # Run the tests.
 test:
     uv run pytest
