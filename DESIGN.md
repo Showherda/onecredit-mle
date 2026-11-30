@@ -95,8 +95,9 @@ Checked by hand with the real model:
 - Consuming the whole feed from the queue took about 15 seconds, with the model already downloaded.
 - The consumer was killed partway (835 companies stored) and restarted. It finished with 2,000 companies and 32 rejected rows.
 - Service responses took 15 to 25 milliseconds on a laptop, and it recovered after a database restart.
+- With the consumer running, RabbitMQ was restarted: it reconnected by itself and consumed a replay of the feed. With Postgres stopped, a replay stayed on the queue while the consumer retried, and was consumed after Postgres returned. The stored companies were unchanged throughout.
 
-Not tested: the queue connection dropping, Linux or macOS, and a machine with nothing downloaded. Recommendation quality has no automated test.
+Not tested: Linux or macOS, and a machine with nothing downloaded. Recommendation quality has no automated test.
 
 ## At 10 times the volume
 
